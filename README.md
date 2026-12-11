@@ -76,7 +76,17 @@ west build -b konar_mms3/esp32c6/lpcore samples/hello_world
 ## Flashing
 
 
-Flashing uses the `probe-rs` runner for STM32F405XX boards and the `esptool` runner for ESP32-C6 boards.
+ESP32-C6 boards (all targets) flash with the `esptool` runner.
+
+STM32F405XX boards support two runners. The first one is the default:
+
+| Runner | Probe | Usage |
+|--------|-------|-------|
+| `blackmagicprobe` (default) | Black Magic Probe | `west flash` |
+| `probe-rs` | ST-Link, J-Link, CMSIS-DAP (needs [probe-rs](https://probe.rs) installed) | `west flash -r probe-rs` |
+
+The Black Magic Probe GDB port is detected automatically. To pick one, set
+`BMP_GDB_SERIAL`, e.g. `BMP_GDB_SERIAL=/dev/ttyBmpGdb west flash`.
 
 Usage:
 
