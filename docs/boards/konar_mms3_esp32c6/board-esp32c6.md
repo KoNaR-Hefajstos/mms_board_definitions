@@ -4,18 +4,26 @@
 
 The ESP32-C6 variant of the Konar MMS3 is an ESP32-C6-based development board. It supports both the High Performance (HP) core and the Low Power (LP) core.
 
+There is also a **Basic** baseboard variant (HP core only), see [Basic variant](#basic-variant).
+
 ## Build Targets
 
 ### HP Core (High Performance Core)
 
 ```bash
-west build -b konar_mms3_esp32c6_hpcore <application>
+west build -b konar_mms3/esp32c6/hpcore <application>
 ```
 
 ### LP Core (Low Power Core)
 
 ```bash
-west build -b konar_mms3_esp32c6_lpcore <application>
+west build -b konar_mms3/esp32c6/lpcore <application>
+```
+
+### Basic variant (HP Core)
+
+```bash
+west build -b konar_mms3/esp32c6/hpcore/basic <application>
 ```
 
 ## Peripherals (HP Core)
@@ -64,12 +72,15 @@ west build -b konar_mms3_esp32c6_lpcore <application>
 
 - HP Core: `boards/konar/mms3/konar_mms3_esp32c6_hpcore.dts`
 - LP Core: `boards/konar/mms3/konar_mms3_esp32c6_lpcore.dts`
+- Basic variant: `boards/konar/mms3/konar_mms3_esp32c6_hpcore_basic.dts`
 - Pin control: `boards/konar/mms3/konar_mms3_esp32c6-pinctrl.dtsi`
+- Pin control (Basic variant): `boards/konar/mms3/konar_mms3_esp32c6_basic-pinctrl.dtsi`
 
 ## Kconfig Options
 
 - `CONFIG_BOARD_KONAR_MMS3_ESP32C6_HPCORE` — Select ESP32-C6 HP core support
 - `CONFIG_BOARD_KONAR_MMS3_ESP32C6_LPCORE` — Select ESP32-C6 LP core support
+- `CONFIG_BOARD_KONAR_MMS3_ESP32C6_HPCORE_BASIC` — Select the Basic variant (HP core)
 
 ## Defconfig Highlights
 
@@ -80,3 +91,33 @@ west build -b konar_mms3_esp32c6_lpcore <application>
 
 **LP Core:**
 - Heap memory pool: 98304 bytes
+
+## Basic variant
+
+Build target: `konar_mms3/esp32c6/hpcore/basic` (HP core only).
+
+The Basic baseboard is a simpler MMS3 ESP32-C6 board. Compared to the standard board:
+
+| | Standard (`hpcore`) | Basic (`hpcore/basic`) |
+|---|---|---|
+| Module | ESP32-C6 | ESP32-C6-WROOM-1 **N8** (8 MB flash) |
+| Flash layout | `partitions_0x0_default.dtsi` | `partitions_0x0_default_8M.dtsi`, `CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y` |
+| Baseboard PCA9555 (0x25) | Yes | **No** |
+| RJ45 / FIX LEDs, USER_BUTTON_0 | Yes (on the expander) | **No** |
+| AT24 EEPROM (0x50) | Yes | **No** |
+
+The same as the standard board: UART0 (console), UART1, I2C0, SPI2, the
+`chainbus-*` aliases and the 8 HAT slot selects (`ESP32C6_SLOT_CS_GPIOS`:
+GPIO0, 1, 2, 3, 11, 10, 9, 8). The pin control file is a copy of the standard
+one, so the Basic board's pins can change without affecting the standard board.
+
+Notes:
+
+- Application overlay name: `<app>/boards/konar_mms3_esp32c6_hpcore_basic.overlay`.
+  An unqualified `konar_mms3.overlay` applies to every target.
+- `CONFIG_BOARD_KONAR_MMS3_ESP32C6_HPCORE` is **not** set on this variant. Code
+  that should run on both HP core boards must check
+  `CONFIG_BOARD_KONAR_MMS3_ESP32C6_HPCORE_BASIC` too (or `CONFIG_SOC_ESP32C6_HPCORE`).
+- Known hardware issue: GPIO8 and GPIO9 (slot 7 and 6 selects) are ESP32-C6
+  strapping pins. A HAT that pulls them low at reset can stop the chip from
+  booting normally. They need pull-ups on the baseboard.

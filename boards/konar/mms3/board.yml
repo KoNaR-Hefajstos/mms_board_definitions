@@ -5,4 +5,6 @@ board:
   socs:
     - name: stm32f405xx
     - name: esp32c6
-
+      variants:
+       - name: basic
+         cpucluster: hpcore
