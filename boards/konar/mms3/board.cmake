@@ -14,6 +14,9 @@ elseif(CONFIG_BOARD_KONAR_MMS3_ESP32C6_LPCORE)
   include(${ZEPHYR_BASE}/boards/common/esp32.board.cmake)
   include(${ZEPHYR_BASE}/boards/common/openocd.board.cmake)
 elseif(CONFIG_BOARD_KONAR_MMS3_STM32F405XX)
+  # Black Magic Probe is the default (first included); its GDB port is auto-detected,
+  # override with BMP_GDB_SERIAL=... or `west flash -r probe-rs` for the fallback.
+  include(${ZEPHYR_BASE}/boards/common/blackmagicprobe.board.cmake)
   board_runner_args(probe-rs "--chip=STM32F405RGTx" "--tool-opt=--protocol=swd")
   include(${ZEPHYR_BASE}/boards/common/probe-rs.board.cmake)
 endif()
