@@ -17,7 +17,8 @@ The module supports **two hardware targets**:
 | Target | Microcontroller | Build Target |
 |--------|----------------|--------------|
 | **MMS3 STM32F405XX** | STM32F405XX | `konar_mms3/stm32f405xx` |
-| **MMS3 ESP32-C6** | ESP32-C6 | `konar_mms3/esp32c6/hpcore`, `konar_mms3_esp32c6/lpcore` |
+| **MMS3 ESP32-C6** | ESP32-C6 | `konar_mms3/esp32c6/hpcore`, `konar_mms3/esp32c6/lpcore` |
+| **MMS3 ESP32-C6 Basic** | ESP32-C6 (WROOM-1 N8) | `konar_mms3/esp32c6/hpcore/basic` |
 
 You should not use the LP core on the ESP32-C6, unless you know what you are doing. It is intended for low-power applications and may not support all features of the board.
 
@@ -69,6 +70,12 @@ west build -b konar_mms3/esp32c6/hpcore samples/hello_world
 
 ```bash
 west build -b konar_mms3/esp32c6/lpcore samples/hello_world
+```
+
+**Basic baseboard (HP Core, no baseboard GPIO expander, 8 MB flash):**
+
+```bash
+west build -b konar_mms3/esp32c6/hpcore/basic samples/hello_world
 ```
 
 ---
